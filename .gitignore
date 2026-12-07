@@ -1,4 +1,3 @@
-
 # Python
 __pycache__/
 *.py[cod]
@@ -23,7 +22,7 @@ env/
 *.key
 .streamlit/secrets.toml
 
-# Databases and local caches
+# Databases & local caches
 *.db
 *.sqlite
 *.sqlite3
@@ -39,7 +38,7 @@ backend/uploads/*
 backend/qr_codes/*
 !backend/qr_codes/.gitkeep
 
-# IDE and OS
+# IDE & OS
 .vscode/
 .idea/
 .DS_Store
