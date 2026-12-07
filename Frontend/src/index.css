@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink font-body antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink text-white px-6 py-3 text-sm font-semibold transition-all duration-200 hover:bg-[#4a4658] hover:shadow-lifted active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-pink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-babyPink text-ink px-6 py-3 text-sm font-semibold border border-[#F3CBDF] transition-all duration-200 hover:bg-[#F5D2E4] hover:shadow-soft active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-sm font-semibold border border-line transition-all duration-200 hover:border-[#E3DAF0] hover:bg-lavender active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .card {
+    @apply bg-white rounded-2xl border border-line shadow-soft;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 outline-none transition-all duration-200 focus:border-[#D9C8EE] focus:ring-4 focus:ring-lightViolet/60;
+  }
+  .input-label {
+    @apply block text-sm font-medium text-ink mb-1.5;
+  }
+  .field-error {
+    @apply text-xs text-highrisk-text mt-1;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes slide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
