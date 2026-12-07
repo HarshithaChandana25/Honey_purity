@@ -11,18 +11,36 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings
 from app.database import check_db_connection, init_db
-from app.routers import auth, dashboard, images, samples, screening
+from app.routers import auth, dashboard, images, passports, samples, screening
 
 logger = logging.getLogger("honeylens.backend")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s:     [%(name)s] %(message)s"))
+    logger.addHandler(_handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Ensure upload directory exists and database schema is initialized."""
+    """Ensure upload/QR directories exist and verify database schema without hanging."""
     settings.upload_path.mkdir(parents=True, exist_ok=True)
-    init_db()
-    logger.info("HoneyLens database tables verified and upload directory ready.")
+    settings.qr_code_path.mkdir(parents=True, exist_ok=True)
+    logger.info("Initializing database schema (%s)...", settings.redacted_database_url)
+    try:
+        init_db()
+        logger.info("HoneyLens database tables verified and storage directories ready.")
+    except (SQLAlchemyError, OSError) as exc:
+        logger.error(
+            "Database initialization failed for %s (%s). Ensure PostgreSQL is running, "
+            "verify DATABASE_URL in backend/.env, and run `python init_db.py`. "
+            "API docs (/docs) and /health (503 disconnected) remain available.",
+            settings.redacted_database_url,
+            type(exc).__name__,
+        )
     yield
 
 
@@ -48,6 +66,7 @@ app.add_middleware(
 )
 
 settings.upload_path.mkdir(parents=True, exist_ok=True)
+settings.qr_code_path.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(settings.upload_path)), name="uploads")
 
 app.include_router(auth.router)
@@ -55,6 +74,7 @@ app.include_router(samples.router)
 app.include_router(images.router)
 app.include_router(screening.router)
 app.include_router(dashboard.router)
+app.include_router(passports.router)
 
 
 @app.exception_handler(SQLAlchemyError)

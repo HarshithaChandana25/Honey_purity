@@ -33,6 +33,10 @@ htmlcov/
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Generated QR code images (keep folder tracked via .gitkeep)
+backend/qr_codes/*
+!backend/qr_codes/.gitkeep
+
 # IDE & OS
 .vscode/
 .idea/

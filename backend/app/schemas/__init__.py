@@ -10,6 +10,11 @@ from app.schemas.honey_sample import (
     HoneySampleResponse,
     HoneySampleUpdate,
 )
+from app.schemas.passport import (
+    PublicPassportResponse,
+    PublicScreeningObservations,
+    PublicScreeningSummary,
+)
 from app.schemas.sample_image import SampleImageResponse
 from app.schemas.screening_result import (
     AIScreeningPayload,
@@ -40,4 +45,7 @@ __all__ = [
     "DashboardStatsResponse",
     "RecentSampleItem",
     "RecentSamplesResponse",
+    "PublicPassportResponse",
+    "PublicScreeningSummary",
+    "PublicScreeningObservations",
 ]

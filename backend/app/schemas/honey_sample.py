@@ -63,6 +63,8 @@ class HoneySampleResponse(BaseModel):
     image_count: int = 0
     screening_count: int = 0
     latest_risk_category: RiskCategory | None = None
+    qr_code_url: str | None = None
+    passport_url: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
