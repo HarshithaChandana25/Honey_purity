@@ -1,6 +1,6 @@
 """Honey sample registration, retrieval, update, and deletion endpoints."""
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -13,12 +13,10 @@ from app.schemas.honey_sample import (
     HoneySampleResponse,
     HoneySampleUpdate,
 )
-from app.services.qr_service import ensure_sample_qr_code
 from app.services.sample_service import (
     create_sample,
     delete_sample,
     get_sample_detail,
-    get_user_sample_or_404,
     list_user_samples,
     update_sample,
 )
@@ -80,38 +78,6 @@ def get_honey_sample(
 ) -> HoneySampleDetailResponse:
     """Retrieve a honey sample along with its uploaded images and screening results."""
     return get_sample_detail(db, sample_id, current_user.id)
-
-
-@router.get(
-    "/{sample_id}/qr",
-    status_code=status.HTTP_200_OK,
-    summary="Retrieve QR code image for a honey sample",
-    responses={
-        200: {
-            "description": "PNG QR code image encoding the public Digital Honey Passport URL.",
-            "content": {"image/png": {}},
-        }
-    },
-)
-def get_honey_sample_qr(
-    sample_id: str,
-    download: bool = Query(default=False, description="Download QR image as attachment"),
-    refresh: bool = Query(default=False, description="Regenerate QR image with current configuration"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> Response:
-    """Retrieve the PNG QR code for an authenticated sample owner."""
-    sample = get_user_sample_or_404(db, sample_id, current_user.id)
-    qr_path, _ = ensure_sample_qr_code(sample.sample_id, force_refresh=refresh)
-    disposition = "attachment" if download else "inline"
-    return Response(
-        content=qr_path.read_bytes(),
-        media_type="image/png",
-        headers={
-            "Content-Disposition": f'{disposition}; filename="{sample.sample_id}_qr.png"',
-            "Cache-Control": "no-store",
-        },
-    )
 
 
 @router.put(

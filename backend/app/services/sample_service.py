@@ -6,7 +6,6 @@ from fastapi import HTTPException, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, selectinload
 
-from app.config import get_settings
 from app.models.honey_sample import HoneySample
 from app.schemas.honey_sample import (
     DeleteSampleResponse,
@@ -18,7 +17,6 @@ from app.schemas.honey_sample import (
 )
 from app.schemas.sample_image import SampleImageResponse
 from app.schemas.screening_result import RiskCategory, ScreeningResultResponse
-from app.services.qr_service import delete_sample_qr_code, ensure_sample_qr_code
 from app.utils.id_generator import generate_unique_sample_id
 
 
@@ -33,7 +31,6 @@ def _latest_risk(sample: HoneySample) -> RiskCategory | None:
 
 def to_sample_response(sample: HoneySample) -> HoneySampleResponse:
     """Convert an ORM HoneySample into its API summary schema."""
-    settings = get_settings()
     return HoneySampleResponse(
         sample_id=sample.sample_id,
         user_id=sample.user_id,
@@ -51,8 +48,6 @@ def to_sample_response(sample: HoneySample) -> HoneySampleResponse:
         image_count=len(sample.images),
         screening_count=len(sample.screening_results),
         latest_risk_category=_latest_risk(sample),
-        qr_code_url=f"/api/samples/{sample.sample_id}/qr",
-        passport_url=settings.build_passport_url(sample.sample_id),
     )
 
 
@@ -118,7 +113,6 @@ def create_sample(db: Session, user_id: int, payload: HoneySampleCreate) -> Hone
     db.add(sample)
     db.commit()
     db.refresh(sample)
-    ensure_sample_qr_code(sample.sample_id)
     return to_sample_response(sample)
 
 
@@ -225,8 +219,6 @@ def delete_sample(db: Session, sample_id: str, user_id: int) -> DeleteSampleResp
         except OSError:
             # Database deletion already succeeded; ignore stale filesystem cleanup errors.
             pass
-
-    delete_sample_qr_code(sample_id)
 
     return DeleteSampleResponse(
         message=f"Honey sample '{sample_id}' and its associated records were deleted.",

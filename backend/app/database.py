@@ -14,25 +14,14 @@ class Base(DeclarativeBase):
     """Base declarative class for all SQLAlchemy ORM models."""
 
 
-def _build_engine(database_url: str | None = None):
-    url = database_url or settings.DATABASE_URL
-    if url.startswith("sqlite"):
-        return create_engine(
-            url,
-            pool_pre_ping=True,
-            echo=False,
-            connect_args={
-                "check_same_thread": False,
-                "timeout": settings.DB_CONNECT_TIMEOUT,
-            },
-        )
-
+def _build_engine():
+    url = settings.DATABASE_URL
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     return create_engine(
         url,
         pool_pre_ping=True,
-        pool_timeout=settings.DB_POOL_TIMEOUT,
         echo=False,
-        connect_args={"connect_timeout": settings.DB_CONNECT_TIMEOUT},
+        connect_args=connect_args,
     )
 
 

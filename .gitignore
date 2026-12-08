@@ -43,3 +43,9 @@ backend/qr_codes/*
 .idea/
 .DS_Store
 Thumbs.db
+# HoneyLens backend private files
+backend/.env
+backend/.venv/
+backend/uploads/
+backend/__pycache__/
+backend/**/__pycache__/
